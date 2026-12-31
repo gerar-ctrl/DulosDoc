@@ -1141,6 +1141,94 @@ html, body {
   color: #4F46E5;
 }
 
+/* ==================== VOICE DICTATION BAR ==================== */
+.mic-btn[aria-pressed="true"] {
+  background: #C50F1F;
+  color: #FFFFFF;
+}
+
+.tb-chip-btn--mic[aria-pressed="true"] {
+  background: var(--danger-bg);
+  border-color: #F1B0B7;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.tb-chip-btn--mic[aria-pressed="true"] svg {
+  color: var(--danger);
+}
+
+.dictation-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 12px;
+  background: #FFF4F5;
+  border-bottom: 1px solid #F1B0B7;
+  flex-shrink: 0;
+  z-index: 16;
+}
+
+.dictation-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dictation-status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dictation-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dictation-dot--active {
+    animation: dulos-pulse 1.1s infinite ease-in-out;
+  }
+}
+
+@keyframes dulos-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+.dictation-status {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--danger);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dictation-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dictation-preview {
+  font-size: 12.5px;
+  color: var(--text);
+  background: #FFFFFF;
+  border: 1px solid #F1D0D4;
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  min-height: 30px;
+  line-height: 1.35;
+}
+
 /* ==================== BOTTOM STATUS BAR ==================== */
 .status-bar {
   display: flex;

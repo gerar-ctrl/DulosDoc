@@ -99,6 +99,16 @@ class DulosWebBridge(
     }
 
     @JavascriptInterface
+    fun startVoiceDictation(languageTag: String) {
+        activity.runOnUiThread { activity.startVoiceDictation(languageTag) }
+    }
+
+    @JavascriptInterface
+    fun stopVoiceDictation() {
+        activity.runOnUiThread { activity.stopVoiceDictation() }
+    }
+
+    @JavascriptInterface
     fun requestExitApp() {
         activity.runOnUiThread { activity.exitApplication() }
     }

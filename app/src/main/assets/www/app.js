@@ -45,6 +45,9 @@
     // Saved TipTap selection when interacting with font size / select inputs
     savedSelection: null,
     lastSelectedText: '',
+    isDictating: false,
+    dictationLang: 'es-419',
+    webRecognition: null,
     editor: null,
   };
 
@@ -525,6 +528,142 @@
     }
   }
 
+  /* ==================== VOICE DICTATION WITH ORTHOGRAPHY & GRAMMAR ==================== */
+  function setDictationUI(active, statusText = '', isError = false) {
+    state.isDictating = Boolean(active);
+    const bar = $('dictation-bar');
+    const dot = $('dictation-dot');
+    const statusEl = $('dictation-status');
+    const topBtn = $('btn-quick-dictate');
+    const ribBtn = $('cmd-dictate-ribbon');
+
+    if (topBtn) topBtn.setAttribute('aria-pressed', String(state.isDictating));
+    if (ribBtn) ribBtn.setAttribute('aria-pressed', String(state.isDictating));
+    if (bar) bar.hidden = !state.isDictating;
+    if (dot) dot.classList.toggle('dictation-dot--active', state.isDictating);
+    if (statusEl && statusText) statusEl.textContent = statusText;
+
+    if (!state.isDictating && $('dictation-live-preview')) {
+      $('dictation-live-preview').textContent =
+        'Habla con naturalidad. Comandos: «coma», «punto y aparte», «abrir/cerrar interrogación».';
+    }
+    if (isError && statusText) {
+      showToast(statusText);
+    }
+  }
+
+  function startVoiceDictation() {
+    if (state.screen !== 'editor' || !state.editor) return;
+    if (state.isReadingMode) {
+      exitReadingMode();
+    }
+    clearTextSelection();
+    state.editor.commands.focus();
+    const lang = $('sel-dictation-lang')?.value || state.dictationLang || 'es-419';
+    state.dictationLang = lang;
+
+    if (hasAndroidBridge()) {
+      setDictationUI(true, 'Iniciando micrófono...', false);
+      window.AndroidBridge.startVoiceDictation(lang);
+      return;
+    }
+
+    // Web Speech API fallback for desktop browser preview
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('El dictado por voz está disponible en Android');
+      return;
+    }
+    const rec = new SR();
+    rec.lang = lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onstart = () => setDictationUI(true, 'Escuchando... habla con naturalidad', false);
+    rec.onresult = (ev) => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const transcript = ev.results[i][0]?.transcript || '';
+        if (ev.results[i].isFinal) {
+          insertDictatedText(transcript);
+        } else {
+          interim += transcript;
+        }
+      }
+      if (interim && $('dictation-live-preview')) {
+        $('dictation-live-preview').textContent = interim;
+      }
+    };
+    rec.onerror = () => setDictationUI(false, 'Error en reconocimiento de voz', true);
+    rec.onend = () => {
+      if (state.isDictating) setDictationUI(false, 'Dictado detenido', false);
+    };
+    state.webRecognition = rec;
+    rec.start();
+  }
+
+  function stopVoiceDictation() {
+    if (hasAndroidBridge()) {
+      window.AndroidBridge.stopVoiceDictation();
+    } else if (state.webRecognition) {
+      try {
+        state.webRecognition.stop();
+      } catch {
+        // ignore
+      }
+      state.webRecognition = null;
+    }
+    setDictationUI(false, 'Dictado detenido', false);
+  }
+
+  function toggleVoiceDictation() {
+    if (state.isDictating) stopVoiceDictation();
+    else startVoiceDictation();
+  }
+
+  function insertDictatedText(rawText) {
+    if (!rawText || !state.editor) return;
+    const ed = state.editor;
+    const { from } = ed.state.selection;
+    const lookbackStart = Math.max(0, from - 80);
+    const precedingText = ed.state.doc.textBetween(lookbackStart, from, '\n');
+
+    const formatted = window.DulosDictationGrammar
+      ? window.DulosDictationGrammar.formatDictation(rawText, {
+          precedingText,
+          lang: state.dictationLang,
+          autoPeriod: true,
+        })
+      : { paragraphs: [rawText.trim()], needsLeadingSpace: precedingText.length > 0 };
+
+    const paras = (formatted.paragraphs || []).filter((p) => p.length > 0);
+    if (paras.length === 0) return;
+
+    const chain = ed.chain().focus();
+    paras.forEach((paraText, idx) => {
+      if (idx === 0) {
+        const prefix = formatted.needsLeadingSpace ? ' ' : '';
+        const lines = paraText.split('\n');
+        lines.forEach((line, lIdx) => {
+          if (lIdx > 0) chain.setHardBreak();
+          chain.insertContent(lIdx === 0 ? prefix + line : line);
+        });
+      } else {
+        chain.splitBlock();
+        const lines = paraText.split('\n');
+        lines.forEach((line, lIdx) => {
+          if (lIdx > 0) chain.setHardBreak();
+          chain.insertContent(line);
+        });
+      }
+    });
+    chain.run();
+
+    const previewEl = $('dictation-live-preview');
+    if (previewEl) {
+      previewEl.textContent = `Insertado: ${paras.join(' / ')}`;
+    }
+  }
+
   function markDirty(dirty) {
     state.isDirty = dirty;
     const badge = $('doc-save-state');
@@ -727,6 +866,7 @@
   }
 
   async function enterReadingMode() {
+    if (state.isDictating) stopVoiceDictation();
     state.isReadingMode = true;
     $('ribbon-container').hidden = true;
     $('find-bar').hidden = true;
@@ -815,6 +955,7 @@
     $('library-view').hidden = screen !== 'library';
     $('editor-view').hidden = screen !== 'editor';
     if (screen === 'library') {
+      if (state.isDictating) stopVoiceDictation();
       exitReadingMode();
       refreshLibrary();
     }
@@ -1064,7 +1205,14 @@
       return 'handled';
     }
 
-    // 2. Close Find & Replace bar if open
+    // 2. Stop active voice dictation first
+    if (state.isDictating) {
+      stopVoiceDictation();
+      showToast('Dictado por voz detenido');
+      return 'handled';
+    }
+
+    // 2b. Close Find & Replace bar if open
     if (!$('find-bar').hidden) {
       $('find-bar').hidden = true;
       return 'handled';
@@ -1216,6 +1364,18 @@
       explainWithGemini();
     });
     $('cmd-translate-doc').addEventListener('click', translateWholeDocument);
+
+    // Voice Dictation controls
+    $('btn-quick-dictate').addEventListener('click', toggleVoiceDictation);
+    $('cmd-dictate-ribbon').addEventListener('click', toggleVoiceDictation);
+    $('btn-stop-dictation').addEventListener('click', stopVoiceDictation);
+    $('sel-dictation-lang').addEventListener('change', (e) => {
+      state.dictationLang = e.target.value || 'es-419';
+      if (state.isDictating) {
+        stopVoiceDictation();
+        setTimeout(startVoiceDictation, 250);
+      }
+    });
 
     // Top bar & Exit buttons
     $('btn-exit-lib').addEventListener('click', confirmExitApp);
@@ -1557,6 +1717,20 @@
       if (payload && payload.dataUrl && state.editor) {
         state.editor.chain().focus().setImage({ src: payload.dataUrl }).run();
         showToast('Imagen insertada');
+      }
+    },
+    onVoiceDictationState(payload) {
+      if (!payload) return;
+      setDictationUI(Boolean(payload.active), payload.status || '', Boolean(payload.isError));
+    },
+    onVoiceDictationPartial(payload) {
+      if (payload && payload.text && $('dictation-live-preview')) {
+        $('dictation-live-preview').textContent = `${payload.text}...`;
+      }
+    },
+    onVoiceDictationFinal(payload) {
+      if (payload && payload.text) {
+        insertDictatedText(payload.text);
       }
     },
   };
