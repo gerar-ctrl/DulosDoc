@@ -1,0 +1,45 @@
+name: Build Dulos Doc APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Compilar DulosDoc.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verificar permisos de gradlew
+        run: chmod +x gradlew
+
+      - name: Compilar APK con Gradle
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Preparar artefacto DulosDoc.apk
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/DulosDoc.apk
+          ls -lh dist/DulosDoc.apk
+
+      - name: Subir artefacto DulosDoc.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: DulosDoc.apk
+          path: dist/DulosDoc.apk
+          if-no-files-found: error
+          retention-days: 90

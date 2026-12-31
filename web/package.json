@@ -1,0 +1,33 @@
+{
+  "name": "dulos-doc-web-vendor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local offline vendor bundle for Dulos Doc WebView",
+  "scripts": {
+    "build": "node build-vendor.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "^2.11.5",
+    "@tiptap/extension-color": "^2.11.5",
+    "@tiptap/extension-font-family": "^2.11.5",
+    "@tiptap/extension-highlight": "^2.11.5",
+    "@tiptap/extension-image": "^2.11.5",
+    "@tiptap/extension-link": "^2.11.5",
+    "@tiptap/extension-table": "^2.11.5",
+    "@tiptap/extension-table-cell": "^2.11.5",
+    "@tiptap/extension-table-header": "^2.11.5",
+    "@tiptap/extension-table-row": "^2.11.5",
+    "@tiptap/extension-text-align": "^2.11.5",
+    "@tiptap/extension-text-style": "^2.11.5",
+    "@tiptap/extension-underline": "^2.11.5",
+    "@tiptap/pm": "^2.11.5",
+    "@tiptap/starter-kit": "^2.11.5",
+    "docx-preview": "0.3.7",
+    "dompurify": "3.2.4",
+    "jszip": "3.10.1",
+    "mammoth": "1.9.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.1"
+  }
+}

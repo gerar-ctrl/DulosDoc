@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dulos Doc</string>
+    <string name="exit_dialog_title">Salir de Dulos Doc</string>
+    <string name="exit_dialog_message">¿Deseas cerrar la aplicación?</string>
+    <string name="action_exit">Salir</string>
+    <string name="action_cancel">Cancelar</string>
+</resources>

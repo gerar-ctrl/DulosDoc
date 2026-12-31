@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dulos Doc</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Live region for accessible status announcements -->
+  <p id="a11y-status" role="status" class="visually-hidden" aria-live="polite"></p>
+  <div id="toast" class="toast" hidden aria-live="polite"></div>
+
+  <!-- ==================== LIBRARY VIEW ==================== -->
+  <div id="library-view" class="app-screen">
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-badge" aria-hidden="true">D</span>
+        <div class="brand-titles">
+          <h1 class="brand-name">Dulos Doc</h1>
+          <span class="brand-sub">Ofimática local sin conexión</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn icon-btn--light" id="btn-about-lib" aria-label="Acerca de Dulos Doc" title="Acerca de">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+        </button>
+        <button type="button" class="icon-btn icon-btn--exit" id="btn-exit-lib" aria-label="Salir de Dulos Doc" title="Salir">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="lib-controls">
+      <div class="lib-quick-actions">
+        <button type="button" class="primary-btn" id="btn-new-doc">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm1 14h-2v2h-2v-2H9v-2h2v-2h2v2h2v2zm-2-7V3.5L18.5 9H13z"/></svg>
+          <span>Nuevo documento</span>
+        </button>
+        <button type="button" class="secondary-btn" id="btn-open-device">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+          <span>Abrir del dispositivo</span>
+        </button>
+      </div>
+
+      <div class="search-row">
+        <label for="lib-search" class="visually-hidden">Buscar documentos</label>
+        <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="lib-search" type="search" placeholder="Buscar por nombre o contenido..." autocomplete="off">
+        <button type="button" id="btn-clear-search" class="icon-btn icon-btn--subtle" aria-label="Limpiar búsqueda" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <nav class="lib-tabs" role="tablist" aria-label="Secciones de la biblioteca">
+        <button type="button" role="tab" class="lib-tab" data-lib-tab="recent" aria-selected="true">Recientes</button>
+        <button type="button" role="tab" class="lib-tab" data-lib-tab="all" aria-selected="false">Todos los documentos</button>
+        <button type="button" role="tab" class="lib-tab" data-lib-tab="favorites" aria-selected="false">Favoritos</button>
+      </nav>
+    </div>
+
+    <main class="lib-main" id="lib-list-container">
+      <div id="doc-list" class="doc-list" aria-live="polite"></div>
+      <div id="lib-empty" class="empty-state" hidden>
+        <svg aria-hidden="true" viewBox="0 0 48 48"><path fill="#2B579A" opacity="0.18" d="M10 6h18l10 10v26a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path fill="#2B579A" d="M28 6v10h10L28 6zM15 24h18v2.5H15zm0 6h18v2.5H15zm0 6h11v2.5H15z"/></svg>
+        <p id="lib-empty-text">No hay documentos en esta sección.</p>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>Dulos Doc · .docx, .doc, .rtf, .txt</span>
+      <span class="footer-credit">Diseñado por Gerardo Velázquez</span>
+    </footer>
+  </div>
+
+  <!-- ==================== EDITOR / READER VIEW ==================== -->
+  <div id="editor-view" class="app-screen" hidden>
+    <header class="top-bar top-bar--editor">
+      <button type="button" class="icon-btn icon-btn--light" id="btn-back-library" aria-label="Volver a la biblioteca" title="Biblioteca">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+
+      <div class="doc-header-meta">
+        <button type="button" id="btn-doc-title" class="doc-title-btn" title="Renombrar documento">
+          <span id="doc-title-text">Documento.docx</span>
+        </button>
+        <span id="doc-save-state" class="save-badge">Guardado</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn icon-btn--light" id="btn-quick-save" aria-label="Guardar documento" title="Guardar">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+        </button>
+        <button type="button" class="mode-pill" id="btn-toggle-reading" aria-pressed="false" title="Alternar Modo Lectura">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>
+          <span id="mode-pill-label">Lectura</span>
+        </button>
+        <button type="button" class="icon-btn icon-btn--exit" id="btn-exit-editor" aria-label="Salir de Dulos Doc" title="Salir">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- RIBBON AREA (hidden in Reading Mode) -->
+    <section id="ribbon-container" class="ribbon" aria-label="Cinta de herramientas">
+      <div class="ribbon-tabs" role="tablist" aria-label="Pestañas de la cinta">
+        <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="home" aria-selected="true">Inicio</button>
+        <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="insert" aria-selected="false">Insertar</button>
+        <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="layout" aria-selected="false">Disposición</button>
+        <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="view" aria-selected="false">Vista</button>
+      </div>
+
+      <!-- TAB: INICIO -->
+      <div id="ribbon-home" class="ribbon-panel" role="toolbar" focusgroup="toolbar wrap" aria-label="Formato de texto e Inicio">
+        <div role="group" aria-label="Historial y portapapeles" class="tb-group">
+          <button type="button" class="tb-btn" id="cmd-undo" aria-label="Deshacer" title="Deshacer">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" id="cmd-redo" aria-label="Rehacer" title="Rehacer">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" id="cmd-copy-sel" aria-label="Copiar texto seleccionado" title="Copiar selección">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" id="cmd-share-sel" aria-label="Compartir texto seleccionado" title="Compartir texto seleccionado">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+          </button>
+          <button type="button" class="tb-chip-btn tb-chip-btn--tool" id="cmd-translate-sel" aria-disabled="true" title="Traductor Google (selecciona texto)">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m12.87 15.07-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7 1.62-4.33L19.12 17h-3.24z"/></svg>
+            <span>Traductor Google</span>
+          </button>
+          <button type="button" class="tb-chip-btn tb-chip-btn--gemini" id="cmd-gemini-sel" aria-disabled="true" title="Explicar texto con Gemini (selecciona texto)">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>
+            <span>Gemini</span>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+        <!-- Real Document Font Family & Real Font Size (8-72 pt) -->
+        <div role="group" aria-label="Fuente real del documento" class="tb-group">
+          <label for="sel-font-family" class="visually-hidden">Familia tipográfica</label>
+          <select id="sel-font-family" class="tb-select tb-select--font" title="Familia tipográfica del documento">
+            <option value="Calibri, Carlito, sans-serif">Calibri</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="'Courier New', Courier, monospace">Courier New</option>
+            <option value="Roboto, sans-serif">Roboto</option>
+            <option value="Cambria, Georgia, serif">Cambria</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+            <option value="Garamond, Georgia, serif">Garamond</option>
+          </select>
+
+          <div class="font-size-stepper" aria-label="Tamaño de fuente real en puntos">
+            <button type="button" class="tb-btn tb-btn--compact" id="cmd-fs-dec" aria-label="Reducir tamaño de fuente real" title="Reducir tamaño (pt)">A↓</button>
+            <label for="inp-font-size" class="visually-hidden">Tamaño de fuente en puntos (8 a 72)</label>
+            <input id="inp-font-size" type="number" min="8" max="72" step="1" value="11" list="font-size-presets" class="tb-size-input" title="Tamaño real (8 a 72 pt)">
+            <datalist id="font-size-presets">
+              <option value="8"></option><option value="9"></option><option value="10"></option>
+              <option value="11"></option><option value="12"></option><option value="14"></option>
+              <option value="16"></option><option value="18"></option><option value="20"></option>
+              <option value="22"></option><option value="24"></option><option value="28"></option>
+              <option value="36"></option><option value="48"></option><option value="72"></option>
+            </datalist>
+            <span class="pt-unit" aria-hidden="true">pt</span>
+            <button type="button" class="tb-btn tb-btn--compact" id="cmd-fs-inc" aria-label="Aumentar tamaño de fuente real" title="Aumentar tamaño (pt)">A↑</button>
+          </div>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+        <div role="group" aria-label="Estilo de texto" class="tb-group">
+          <button type="button" class="tb-btn tb-btn--text" id="cmd-bold" aria-pressed="false" aria-label="Negrita" title="Negrita"><strong>N</strong></button>
+          <button type="button" class="tb-btn tb-btn--text" id="cmd-italic" aria-pressed="false" aria-label="Cursiva" title="Cursiva"><em>K</em></button>
+          <button type="button" class="tb-btn tb-btn--text" id="cmd-underline" aria-pressed="false" aria-label="Subrayado" title="Subrayado"><u>S</u></button>
+          <button type="button" class="tb-btn tb-btn--text" id="cmd-strike" aria-pressed="false" aria-label="Tachado" title="Tachado"><s>ab</s></button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+        <div role="group" aria-label="Colores" class="tb-group">
+          <label class="tb-color-wrap" title="Color de texto">
+            <span class="tb-color-glyph">A<span id="swatch-text-color" class="color-bar" style="background:#201F1E"></span></span>
+            <input type="color" id="inp-text-color" value="#201F1E" aria-label="Color de texto">
+          </label>
+          <label class="tb-color-wrap" title="Color de resaltado">
+            <span class="tb-color-glyph">ab<span id="swatch-highlight" class="color-bar" style="background:#FFF176"></span></span>
+            <input type="color" id="inp-highlight-color" value="#FFF176" aria-label="Color de resaltado">
+          </label>
+          <button type="button" class="tb-btn tb-btn--compact" id="cmd-clear-highlight" aria-label="Quitar resaltado" title="Quitar resaltado">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M16.24 3.56 21.19 8.5c.78.78.78 2.05 0 2.83L12 20.53c-.78.78-2.05.78-2.83 0L2.81 14.17c-.78-.78-.78-2.05 0-2.83l9.19-9.19c.78-.78 2.05-.78 2.83 0l1.41 1.41zM4.22 12.76l6.36 6.36 3.54-3.54-6.36-6.36-3.54 3.54zM19 19h2v2h-8v-2h6z"/></svg>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+        <div role="group" aria-label="Alineación" class="tb-group">
+          <button type="button" class="tb-btn" data-align="left" aria-pressed="true" aria-label="Alinear a la izquierda" title="Izquierda">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" data-align="center" aria-pressed="false" aria-label="Centrar" title="Centrar">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 15v2h10v-2H7zm-4 6h18v-2H3v2zm0-8h18v-2H3v2zm4-6v2h10V7H7zM3 3v2h18V3H3z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" data-align="right" aria-pressed="false" aria-label="Alinear a la derecha" title="Derecha">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21h18v-2H3v2zm6-4h12v-2H9v2zm-6-4h18v-2H3v2zm6-4h12V7H9v2zM3 3v2h18V3H3z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" data-align="justify" aria-pressed="false" aria-label="Justificar" title="Justificar">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18V7H3v2zm0-6v2h18V3H3z"/></svg>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+        <div role="group" aria-label="Listas e interlineado" class="tb-group">
+          <button type="button" class="tb-btn" id="cmd-bullet-list" aria-pressed="false" aria-label="Lista con viñetas" title="Viñetas">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" id="cmd-ordered-list" aria-pressed="false" aria-label="Lista numerada" title="Numeración">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" id="cmd-outdent" aria-label="Disminuir sangría" title="Disminuir sangría">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M11 17h10v-2H11v2zm-8-5 4 4V8l-4 4zm0 9h18v-2H3v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z"/></svg>
+          </button>
+          <button type="button" class="tb-btn" id="cmd-indent" aria-label="Aumentar sangría" title="Aumentar sangría">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21h18v-2H3v2zM3 8v8l4-4-4-4zm8 9h10v-2H11v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z"/></svg>
+          </button>
+
+          <label for="sel-line-height" class="visually-hidden">Interlineado</label>
+          <select id="sel-line-height" class="tb-select tb-select--mini" title="Interlineado">
+            <option value="1.0">1.0×</option>
+            <option value="1.15" selected>1.15×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2.0">2.0×</option>
+            <option value="2.5">2.5×</option>
+          </select>
+
+          <label for="sel-block-style" class="visually-hidden">Estilo de párrafo</label>
+          <select id="sel-block-style" class="tb-select tb-select--style" title="Estilo de párrafo">
+            <option value="p">Normal</option>
+            <option value="h1">Título 1</option>
+            <option value="h2">Título 2</option>
+            <option value="h3">Título 3</option>
+            <option value="blockquote">Cita</option>
+          </select>
+
+          <button type="button" class="tb-btn" id="cmd-clear-format" aria-label="Borrar formato" title="Borrar formato">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3.27 5 2 6.27l6.97 6.97L6.5 19h3l1.57-3.66L16.73 21 18 19.73 3.55 5.27 3.27 5zM6 5v.18L8.82 8h2.4l-.72 1.68 2.1 2.1L14.21 8H20V5H6z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB: INSERTAR -->
+      <div id="ribbon-insert" class="ribbon-panel" role="toolbar" focusgroup="toolbar wrap" aria-label="Insertar elementos" hidden>
+        <div role="group" aria-label="Elementos" class="tb-group">
+          <button type="button" class="tb-chip-btn" id="cmd-insert-table">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M20 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 2v3H5V5h15zm-5 14h-5v-9h5v9zM5 10h3v9H5v-9zm12 9v-9h3v9h-3z"/></svg>
+            <span>Tabla</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-insert-image">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            <span>Imagen</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-edit-header-footer">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5v-2h14v2zm0-4H5V9h14v6zm0-8H5V5h14v2z"/></svg>
+            <span>Encabezado / Pie</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-insert-link">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+            <span>Enlace</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-insert-pagebreak">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M4 11h4v2H4zm6 0h4v2h-4zm6 0h4v2h-4zM6 3h12v5H6zm0 13h12v5H6z"/></svg>
+            <span>Salto de página</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-insert-hr">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M4 11h16v2H4z"/></svg>
+            <span>Línea</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-insert-date">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+            <span>Fecha</span>
+          </button>
+        </div>
+
+        <!-- Contextual Table Controls (visible when cursor is inside a table) -->
+        <span role="separator" aria-orientation="vertical" class="tb-sep" id="table-ctx-sep" hidden></span>
+        <div role="group" aria-label="Herramientas de tabla" class="tb-group" id="table-ctx-group" hidden>
+          <button type="button" class="tb-chip-btn" id="cmd-tbl-add-row">+ Fila</button>
+          <button type="button" class="tb-chip-btn" id="cmd-tbl-add-col">+ Columna</button>
+          <button type="button" class="tb-chip-btn" id="cmd-tbl-del-row">- Fila</button>
+          <button type="button" class="tb-chip-btn" id="cmd-tbl-del-col">- Columna</button>
+          <button type="button" class="tb-chip-btn tb-chip-btn--danger" id="cmd-tbl-delete">Eliminar tabla</button>
+        </div>
+      </div>
+
+      <!-- TAB: DISPOSICIÓN -->
+      <div id="ribbon-layout" class="ribbon-panel" role="toolbar" focusgroup="toolbar wrap" aria-label="Disposición de página" hidden>
+        <div role="group" aria-label="Configuración de página" class="tb-group">
+          <label class="tb-field">
+            <span>Márgenes</span>
+            <select id="sel-margins" class="tb-select">
+              <option value="normal">Normal (2.5 cm)</option>
+              <option value="narrow">Estrecho (1.27 cm)</option>
+              <option value="moderate">Moderado</option>
+              <option value="wide">Ancho</option>
+            </select>
+          </label>
+          <label class="tb-field">
+            <span>Orientación</span>
+            <select id="sel-orientation" class="tb-select">
+              <option value="portrait">Vertical</option>
+              <option value="landscape">Horizontal</option>
+            </select>
+          </label>
+          <label class="tb-field">
+            <span>Tamaño</span>
+            <select id="sel-page-size" class="tb-select">
+              <option value="letter">Carta (21.6×27.9 cm)</option>
+              <option value="a4">A4 (21.0×29.7 cm)</option>
+              <option value="legal">Oficio (21.6×35.6 cm)</option>
+            </select>
+          </label>
+          <label class="tb-field">
+            <span>Columnas</span>
+            <select id="sel-columns" class="tb-select tb-select--mini">
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB: VISTA -->
+      <div id="ribbon-view" class="ribbon-panel" role="toolbar" focusgroup="toolbar wrap" aria-label="Vista y acciones de archivo" hidden>
+        <div role="group" aria-label="Modos de vista" class="tb-group">
+          <button type="button" class="tb-chip-btn" id="cmd-view-reading">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <span>Modo Lectura</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-find-replace">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <span>Buscar y reemplazar</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-translate-doc">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m12.87 15.07-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7 1.62-4.33L19.12 17h-3.24z"/></svg>
+            <span>Traducir documento</span>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+        <div role="group" aria-label="Guardar y exportar" class="tb-group">
+          <button type="button" class="tb-chip-btn" id="cmd-save-as">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <span>Guardar como...</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-print-pdf">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+            <span>Imprimir / PDF</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-share-doc">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+            <span>Compartir</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-about-editor">
+            <span>Acerca de</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING MODE COMPACT TOP BANNER (only shown in Reading Mode) -->
+    <section id="reading-bar" class="reading-bar" hidden aria-label="Controles de Modo Lectura">
+      <div class="reading-bar-left">
+        <span class="reading-badge">Modo Lectura · Solo vista (no modifica el archivo)</span>
+      </div>
+      <div class="reading-bar-controls">
+        <button type="button" class="scale-btn" id="read-dec" aria-label="Reducir tamaño de lectura">A−</button>
+        <label for="read-slider-top" class="visually-hidden">Escala visual de lectura</label>
+        <input type="range" id="read-slider-top" class="scale-slider" min="80" max="200" step="5" value="100">
+        <button type="button" class="scale-btn" id="read-inc" aria-label="Aumentar tamaño de lectura">A+</button>
+        <button type="button" class="scale-readout" id="read-reset-top" title="Restablecer al 100%">16 sp · 100%</button>
+      </div>
+    </section>
+
+    <!-- FIND & REPLACE NON-MODAL BAR -->
+    <div id="find-bar" class="find-bar" hidden role="region" aria-label="Buscar y reemplazar">
+      <input type="search" id="find-input" placeholder="Buscar texto..." aria-label="Texto a buscar">
+      <input type="text" id="replace-input" placeholder="Reemplazar con..." aria-label="Texto de reemplazo">
+      <button type="button" class="tb-chip-btn" id="btn-find-next">Buscar</button>
+      <button type="button" class="tb-chip-btn" id="btn-replace-all">Reemplazar todo</button>
+      <button type="button" class="icon-btn icon-btn--subtle" id="btn-close-find" aria-label="Cerrar búsqueda">✕</button>
+    </div>
+
+    <!-- WORKSPACE CANVAS -->
+    <main class="workspace" id="workspace">
+      <!-- Editable Paper Sheet -->
+      <article id="paper-sheet" class="paper-sheet margin-normal size-letter orient-portrait cols-1">
+        <div id="doc-header-display" class="doc-running-band doc-running-band--header" hidden title="Toca para editar encabezado"></div>
+        <div id="tiptap-mount" class="editor-content"></div>
+        <div id="doc-footer-display" class="doc-running-band doc-running-band--footer" hidden title="Toca para editar pie de página"></div>
+      </article>
+
+      <!-- Non-destructive Reading Mode Surface (true reflow, never alters file) -->
+      <article id="reading-surface" class="reading-surface" hidden aria-label="Vista de lectura con reflujo automático">
+        <div id="reading-header-display" class="doc-running-band doc-running-band--header" hidden></div>
+        <div id="reading-body" class="reading-body"></div>
+        <div id="reading-footer-display" class="doc-running-band doc-running-band--footer" hidden></div>
+      </article>
+    </main>
+
+    <!-- FLOATING SELECTION ACTION BAR (Copy, Share, Google Translate & Gemini in Edit or Reading Mode) -->
+    <div id="selection-action-bar" class="selection-bar" hidden role="region" aria-label="Acciones de texto seleccionado">
+      <div class="selection-bar-top">
+        <span id="selection-bar-info" class="selection-bar-info">Texto seleccionado</span>
+        <button type="button" class="sel-action-close" id="btn-sel-clear" aria-label="Quitar selección" title="Quitar selección">✕</button>
+      </div>
+      <div class="selection-bar-actions">
+        <button type="button" class="sel-action-btn" id="btn-sel-copy">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          <span>Copiar</span>
+        </button>
+        <button type="button" class="sel-action-btn" id="btn-sel-share">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+          <span>Compartir</span>
+        </button>
+        <button type="button" class="sel-action-btn sel-action-btn--primary" id="btn-sel-translate">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m12.87 15.07-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7 1.62-4.33L19.12 17h-3.24z"/></svg>
+          <span>Traductor Google</span>
+        </button>
+        <button type="button" class="sel-action-btn sel-action-btn--gemini" id="btn-sel-gemini">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>
+          <span>Gemini</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BOTTOM STATUS BAR WITH DUAL VISUAL READING SCALE -->
+    <footer class="status-bar" aria-label="Barra de estado y escala visual de lectura">
+      <div class="status-left">
+        <span id="status-words">0 palabras</span>
+        <span class="status-dot" aria-hidden="true">·</span>
+        <span id="status-format" class="format-tag">DOCX</span>
+      </div>
+
+      <div class="status-scale" aria-label="Escalado visual de lectura sin modificar el archivo">
+        <button type="button" class="scale-btn scale-btn--sm" id="bar-scale-dec" aria-label="Reducir vista de lectura" title="Reducir lectura (no modifica archivo)">A−</button>
+        <label for="bar-scale-slider" class="visually-hidden">Tamaño visual de lectura de 12sp a 36sp</label>
+        <input type="range" id="bar-scale-slider" class="scale-slider scale-slider--sm" min="80" max="200" step="5" value="100">
+        <button type="button" class="scale-btn scale-btn--sm" id="bar-scale-inc" aria-label="Aumentar vista de lectura" title="Aumentar lectura (no modifica archivo)">A+</button>
+        <button type="button" class="scale-readout scale-readout--sm" id="bar-scale-readout" title="Restablecer escala visual al 100%">16sp · 100%</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden file input fallback for desktop browser preview -->
+  <input type="file" id="fallback-image-input" accept="image/*" hidden>
+  <input type="file" id="fallback-doc-input" accept=".docx,.doc,.rtf,.txt" hidden>
+
+  <!-- ==================== NATIVE <dialog> MODALS ==================== -->
+
+  <!-- Exit App Confirmation Dialog -->
+  <dialog id="dlg-exit" class="dulos-dialog" aria-labelledby="dlg-exit-title">
+    <h1 id="dlg-exit-title">Salir de Dulos Doc</h1>
+    <p id="dlg-exit-msg">¿Estás seguro de que deseas cerrar la aplicación?</p>
+    <form method="dialog" class="dlg-actions">
+      <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancelar</button>
+      <button type="submit" value="save-exit" id="btn-dlg-save-exit" class="btn-primary" hidden>Guardar y salir</button>
+      <button type="submit" value="exit" class="btn-danger">Salir</button>
+    </form>
+  </dialog>
+
+  <!-- Unsaved Changes Before Leaving Editor Dialog -->
+  <dialog id="dlg-unsaved" class="dulos-dialog" aria-labelledby="dlg-unsaved-title">
+    <h1 id="dlg-unsaved-title">Cambios sin guardar</h1>
+    <p>Tienes cambios pendientes en este documento. ¿Deseas guardarlos antes de volver a la biblioteca?</p>
+    <form method="dialog" class="dlg-actions">
+      <button type="submit" value="cancel" class="btn-secondary" autofocus>Seguir editando</button>
+      <button type="submit" value="discard" class="btn-danger">Descartar</button>
+      <button type="submit" value="save" class="btn-primary">Guardar</button>
+    </form>
+  </dialog>
+
+  <!-- New / Rename Document Dialog -->
+  <dialog id="dlg-doc-name" class="dulos-dialog" closedby="any" aria-labelledby="dlg-doc-name-title">
+    <h1 id="dlg-doc-name-title">Nuevo documento</h1>
+    <form method="dialog" class="dlg-form" id="form-doc-name">
+      <label for="inp-doc-name">Nombre del archivo</label>
+      <input id="inp-doc-name" type="text" required placeholder="Ej. Informe_Mensual" autocomplete="off">
+      <div id="wrap-doc-format">
+        <label for="sel-doc-format">Formato</label>
+        <select id="sel-doc-format">
+          <option value="docx">Documento enriquecido (.docx)</option>
+          <option value="rtf">Texto enriquecido (.rtf)</option>
+          <option value="txt">Texto sin formato (.txt)</option>
+        </select>
+      </div>
+      <div class="dlg-actions">
+        <button type="submit" value="cancel" class="btn-secondary" formnovalidate>Cancelar</button>
+        <button type="submit" value="confirm" class="btn-primary">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Insert Table Dialog -->
+  <dialog id="dlg-table" class="dulos-dialog" closedby="any" aria-labelledby="dlg-table-title">
+    <h1 id="dlg-table-title">Insertar tabla</h1>
+    <form method="dialog" class="dlg-form">
+      <div class="dlg-grid-2">
+        <div>
+          <label for="inp-tbl-rows">Filas</label>
+          <input id="inp-tbl-rows" type="number" min="1" max="30" value="3">
+        </div>
+        <div>
+          <label for="inp-tbl-cols">Columnas</label>
+          <input id="inp-tbl-cols" type="number" min="1" max="12" value="3">
+        </div>
+      </div>
+      <label class="dlg-check">
+        <input type="checkbox" id="chk-tbl-header" checked>
+        <span>Incluir fila de encabezado</span>
+      </label>
+      <div class="dlg-actions">
+        <button type="submit" value="cancel" class="btn-secondary" formnovalidate>Cancelar</button>
+        <button type="submit" value="insert" class="btn-primary">Insertar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Header & Footer Dialog -->
+  <dialog id="dlg-hf" class="dulos-dialog" closedby="any" aria-labelledby="dlg-hf-title">
+    <h1 id="dlg-hf-title">Encabezado y pie de página</h1>
+    <form method="dialog" class="dlg-form">
+      <label for="inp-doc-header">Encabezado</label>
+      <input id="inp-doc-header" type="text" placeholder="Ej. Informe Corporativo 2026">
+      <label for="inp-doc-footer">Pie de página</label>
+      <input id="inp-doc-footer" type="text" placeholder="Ej. Confidencial · Página 1">
+      <div class="dlg-actions">
+        <button type="submit" value="cancel" class="btn-secondary" formnovalidate>Cancelar</button>
+        <button type="submit" value="apply" class="btn-primary">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Insert Link Dialog -->
+  <dialog id="dlg-link" class="dulos-dialog" closedby="any" aria-labelledby="dlg-link-title">
+    <h1 id="dlg-link-title">Insertar enlace</h1>
+    <form method="dialog" class="dlg-form">
+      <label for="inp-link-url">Dirección URL</label>
+      <input id="inp-link-url" type="url" placeholder="https://ejemplo.com">
+      <div class="dlg-actions">
+        <button type="submit" value="cancel" class="btn-secondary" formnovalidate>Cancelar</button>
+        <button type="submit" value="remove" class="btn-danger" formnovalidate>Quitar enlace</button>
+        <button type="submit" value="apply" class="btn-primary">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete Document Confirmation Dialog -->
+  <dialog id="dlg-delete" class="dulos-dialog" aria-labelledby="dlg-delete-title">
+    <h1 id="dlg-delete-title">Eliminar documento</h1>
+    <p id="dlg-delete-msg">¿Deseas eliminar este documento de la biblioteca?</p>
+    <form method="dialog" class="dlg-actions">
+      <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancelar</button>
+      <button type="submit" value="delete" class="btn-danger">Eliminar</button>
+    </form>
+  </dialog>
+
+  <!-- About Dulos Doc Dialog -->
+  <dialog id="dlg-about" class="dulos-dialog" closedby="any" aria-labelledby="dlg-about-title">
+    <div class="about-hero">
+      <span class="brand-badge brand-badge--lg" aria-hidden="true">D</span>
+      <div>
+        <h1 id="dlg-about-title">Dulos Doc</h1>
+        <p class="about-ver" id="about-version">Versión 1.0.0 · 100% Offline</p>
+      </div>
+    </div>
+    <p class="about-desc">
+      Suite móvil offline-first para lectura fiel y edición profesional de documentos enriquecidos
+      (<strong>.docx</strong>, <strong>.doc</strong>, <strong>.rtf</strong> y <strong>.txt</strong>),
+      con control dual de tipografía, reflujo automático de lectura y exportación a PDF.
+    </p>
+    <div class="about-credit-box">
+      <strong>Diseñado por Gerardo Velázquez</strong>
+    </div>
+    <form method="dialog" class="dlg-actions">
+      <button type="submit" value="close" class="btn-primary" autofocus>Cerrar</button>
+    </form>
+  </dialog>
+
+  <!-- Local Offline Vendor Scripts (packaged inside APK) -->
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/docx-preview.min.js"></script>
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/dulos-tiptap.bundle.js"></script>
+
+  <!-- Application Engine & Controller -->
+  <script src="doc-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
