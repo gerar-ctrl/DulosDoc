@@ -107,10 +107,50 @@
     <!-- RIBBON AREA (hidden in Reading Mode) -->
     <section id="ribbon-container" class="ribbon" aria-label="Cinta de herramientas">
       <div class="ribbon-tabs" role="tablist" aria-label="Pestañas de la cinta">
+        <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="file" aria-selected="false">Archivo</button>
         <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="home" aria-selected="true">Inicio</button>
         <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="insert" aria-selected="false">Insertar</button>
         <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="layout" aria-selected="false">Disposición</button>
         <button type="button" role="tab" class="ribbon-tab" data-ribbon-tab="view" aria-selected="false">Vista</button>
+      </div>
+
+      <!-- TAB: ARCHIVO -->
+      <div id="ribbon-file" class="ribbon-panel" role="toolbar" focusgroup="toolbar wrap" aria-label="Acciones de archivo" hidden>
+        <div role="group" aria-label="Gestión de documento" class="tb-group">
+          <button type="button" class="tb-chip-btn" id="cmd-file-new">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm1 14h-2v2h-2v-2H9v-2h2v-2h2v2h2v2zm-2-7V3.5L18.5 9H13z"/></svg>
+            <span>Nuevo</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-open">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+            <span>Abrir</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-save">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+            <span>Guardar</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-save-as">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <span>Guardar como...</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-rename">
+            <span>Renombrar</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-print">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+            <span>Imprimir / PDF</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-share">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+            <span>Compartir</span>
+          </button>
+          <button type="button" class="tb-chip-btn" id="cmd-file-info">
+            <span>Información</span>
+          </button>
+          <button type="button" class="tb-chip-btn tb-chip-btn--danger" id="cmd-file-close">
+            <span>Cerrar</span>
+          </button>
+        </div>
       </div>
 
       <!-- TAB: INICIO -->
@@ -144,7 +184,6 @@
 
         <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
 
-        <!-- Real Document Font Family & Real Font Size (8-72 pt) -->
         <div role="group" aria-label="Fuente real del documento" class="tb-group">
           <label for="sel-font-family" class="visually-hidden">Familia tipográfica</label>
           <select id="sel-font-family" class="tb-select tb-select--font" title="Familia tipográfica del documento">
@@ -292,7 +331,6 @@
           </button>
         </div>
 
-        <!-- Contextual Table Controls (visible when cursor is inside a table) -->
         <span role="separator" aria-orientation="vertical" class="tb-sep" id="table-ctx-sep" hidden></span>
         <div role="group" aria-label="Herramientas de tabla" class="tb-group" id="table-ctx-group" hidden>
           <button type="button" class="tb-chip-btn" id="cmd-tbl-add-row">+ Fila</button>
@@ -424,14 +462,12 @@
 
     <!-- WORKSPACE CANVAS -->
     <main class="workspace" id="workspace">
-      <!-- Editable Paper Sheet -->
       <article id="paper-sheet" class="paper-sheet margin-normal size-letter orient-portrait cols-1">
         <div id="doc-header-display" class="doc-running-band doc-running-band--header" hidden title="Toca para editar encabezado"></div>
         <div id="tiptap-mount" class="editor-content"></div>
         <div id="doc-footer-display" class="doc-running-band doc-running-band--footer" hidden title="Toca para editar pie de página"></div>
       </article>
 
-      <!-- Non-destructive Reading Mode Surface (true reflow, never alters file) -->
       <article id="reading-surface" class="reading-surface" hidden aria-label="Vista de lectura con reflujo automático">
         <div id="reading-header-display" class="doc-running-band doc-running-band--header" hidden></div>
         <div id="reading-body" class="reading-body"></div>
@@ -439,7 +475,7 @@
       </article>
     </main>
 
-    <!-- FLOATING SELECTION ACTION BAR (Copy, Share, Google Translate & Gemini in Edit or Reading Mode) -->
+    <!-- FLOATING SELECTION ACTION BAR -->
     <div id="selection-action-bar" class="selection-bar" hidden role="region" aria-label="Acciones de texto seleccionado">
       <div class="selection-bar-top">
         <span id="selection-bar-info" class="selection-bar-info">Texto seleccionado</span>
@@ -465,7 +501,7 @@
       </div>
     </div>
 
-    <!-- BOTTOM STATUS BAR WITH DUAL VISUAL READING SCALE -->
+    <!-- BOTTOM STATUS BAR -->
     <footer class="status-bar" aria-label="Barra de estado y escala visual de lectura">
       <div class="status-left">
         <span id="status-words">0 palabras</span>
@@ -483,13 +519,10 @@
     </footer>
   </div>
 
-  <!-- Hidden file input fallback for desktop browser preview -->
   <input type="file" id="fallback-image-input" accept="image/*" hidden>
   <input type="file" id="fallback-doc-input" accept=".docx,.doc,.rtf,.txt" hidden>
 
   <!-- ==================== NATIVE <dialog> MODALS ==================== -->
-
-  <!-- Exit App Confirmation Dialog -->
   <dialog id="dlg-exit" class="dulos-dialog" aria-labelledby="dlg-exit-title">
     <h1 id="dlg-exit-title">Salir de Dulos Doc</h1>
     <p id="dlg-exit-msg">¿Estás seguro de que deseas cerrar la aplicación?</p>
@@ -500,7 +533,6 @@
     </form>
   </dialog>
 
-  <!-- Unsaved Changes Before Leaving Editor Dialog -->
   <dialog id="dlg-unsaved" class="dulos-dialog" aria-labelledby="dlg-unsaved-title">
     <h1 id="dlg-unsaved-title">Cambios sin guardar</h1>
     <p>Tienes cambios pendientes en este documento. ¿Deseas guardarlos antes de volver a la biblioteca?</p>
@@ -511,7 +543,6 @@
     </form>
   </dialog>
 
-  <!-- New / Rename Document Dialog -->
   <dialog id="dlg-doc-name" class="dulos-dialog" closedby="any" aria-labelledby="dlg-doc-name-title">
     <h1 id="dlg-doc-name-title">Nuevo documento</h1>
     <form method="dialog" class="dlg-form" id="form-doc-name">
@@ -532,7 +563,6 @@
     </form>
   </dialog>
 
-  <!-- Insert Table Dialog -->
   <dialog id="dlg-table" class="dulos-dialog" closedby="any" aria-labelledby="dlg-table-title">
     <h1 id="dlg-table-title">Insertar tabla</h1>
     <form method="dialog" class="dlg-form">
@@ -557,7 +587,6 @@
     </form>
   </dialog>
 
-  <!-- Header & Footer Dialog -->
   <dialog id="dlg-hf" class="dulos-dialog" closedby="any" aria-labelledby="dlg-hf-title">
     <h1 id="dlg-hf-title">Encabezado y pie de página</h1>
     <form method="dialog" class="dlg-form">
@@ -572,7 +601,6 @@
     </form>
   </dialog>
 
-  <!-- Insert Link Dialog -->
   <dialog id="dlg-link" class="dulos-dialog" closedby="any" aria-labelledby="dlg-link-title">
     <h1 id="dlg-link-title">Insertar enlace</h1>
     <form method="dialog" class="dlg-form">
@@ -586,7 +614,6 @@
     </form>
   </dialog>
 
-  <!-- Delete Document Confirmation Dialog -->
   <dialog id="dlg-delete" class="dulos-dialog" aria-labelledby="dlg-delete-title">
     <h1 id="dlg-delete-title">Eliminar documento</h1>
     <p id="dlg-delete-msg">¿Deseas eliminar este documento de la biblioteca?</p>
@@ -596,7 +623,6 @@
     </form>
   </dialog>
 
-  <!-- About Dulos Doc Dialog -->
   <dialog id="dlg-about" class="dulos-dialog" closedby="any" aria-labelledby="dlg-about-title">
     <div class="about-hero">
       <span class="brand-badge brand-badge--lg" aria-hidden="true">D</span>
@@ -629,5 +655,31 @@
   <script src="doc-engine.js"></script>
   <script src="dictation-grammar.js"></script>
   <script src="app.js"></script>
+
+  <!-- Conexión directa de la pestaña Archivo -->
+  <script>
+    (function () {
+      var map = {
+        'cmd-file-new': 'btn-new-doc',
+        'cmd-file-open': 'btn-open-device',
+        'cmd-file-save': 'btn-quick-save',
+        'cmd-file-save-as': 'cmd-save-as',
+        'cmd-file-rename': 'btn-doc-title',
+        'cmd-file-print': 'cmd-print-pdf',
+        'cmd-file-share': 'cmd-share-doc',
+        'cmd-file-info': 'cmd-about-editor',
+        'cmd-file-close': 'btn-back-library'
+      };
+      Object.keys(map).forEach(function (srcId) {
+        var btn = document.getElementById(srcId);
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var target = document.getElementById(map[srcId]);
+            if (target) target.click();
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
